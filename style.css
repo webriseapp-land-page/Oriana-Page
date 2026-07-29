@@ -137,6 +137,7 @@ ul{list-style:none}
 }
 .nav-links a:not(.nav-cta):hover::after{width:100%}
 .nav.scrolled .nav-links a{color:var(--cocoa)}
+.nav-links-close{display:none}
 .nav-cta{
   background:linear-gradient(135deg,var(--gold),var(--caramel));
   color:var(--espresso)!important;padding:.55rem 1.5rem;border-radius:100px;
@@ -807,13 +808,22 @@ html.a11y-big-cursor,html.a11y-big-cursor *{
   .nav-links.open{transform:translateX(0)}
   .nav-links a{color:var(--cream)!important;font-size:1.15rem}
   .nav.scrolled .nav-links a{color:var(--cream)!important}
+  .nav-links-close{
+    display:flex;
+    position:absolute;top:1.4rem;left:1.4rem;
+    display:flex;align-items:center;gap:.4rem;
+    background:rgba(251,243,230,.1);border:1px solid rgba(251,243,230,.3);
+    color:var(--cream)!important;font-size:1rem!important;font-weight:600;
+    padding:.5rem 1rem;border-radius:100px;cursor:pointer;
+  }
+  .nav-links-close:hover{background:rgba(251,243,230,.2)}
   .nav-toggle{display:flex;z-index:101}
   .nav-toggle.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   .nav-toggle.active span:nth-child(2){opacity:0}
   .nav-toggle.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
   .nav-backdrop{
-    display:block;position:fixed;inset:0;z-index:99;
-    background:rgba(10,6,3,.45);
+    display:block;position:fixed;inset:0;z-index:98;
+    background:rgba(10,6,3,.55);
     opacity:0;pointer-events:none;
     transition:opacity .4s var(--ease);
   }

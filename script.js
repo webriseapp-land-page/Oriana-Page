@@ -302,6 +302,7 @@
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
   var backdrop = document.getElementById('navBackdrop');
+  var closeBtn = document.getElementById('navLinksClose');
 
   function openMenu() {
     links.classList.add('open');
@@ -314,6 +315,8 @@
     toggle.classList.remove('active');
     if (backdrop) backdrop.classList.remove('open');
   }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
 
   toggle.addEventListener('click', function () {
     if (links.classList.contains('open')) {
