@@ -5,6 +5,19 @@
 (function () {
   'use strict';
 
+  // --- Always load at the top of the page, even if the URL has a leftover #hash ---
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  if (window.location.hash) {
+    // Strip the hash so a refresh never jumps to a section, then force scroll to top.
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  window.scrollTo(0, 0);
+  window.addEventListener('load', function () {
+    window.scrollTo(0, 0);
+  });
+
   // --- Before/After drag-split on Oriana's photo ---
   var compareEl = document.getElementById('orianaCompare');
   var afterWrap = document.getElementById('orianaAfterWrap');
@@ -176,31 +189,130 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // --- Accessibility widget ---
+  (function a11yWidget() {
+    var toggleBtn = document.getElementById('a11yToggle');
+    var panel = document.getElementById('a11yPanel');
+    var closeBtn = document.getElementById('a11yClose');
+    var resetBtn = document.getElementById('a11yReset');
+    if (!toggleBtn || !panel) return;
+
+    var root = document.documentElement;
+    var STORAGE_KEY = 'pv_a11y_prefs';
+    var TOGGLE_CLASSES = ['contrast', 'grayscale', 'underline', 'readable-font', 'stop-animations', 'big-cursor'];
+    var FONT_MIN = 80, FONT_MAX = 160, FONT_STEP = 10;
+
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function savePrefs(prefs) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      } catch (e) { /* ignore (private browsing etc.) */ }
+    }
+
+    var prefs = loadPrefs();
+    if (!prefs.fontSize) prefs.fontSize = 100;
+
+    function applyFontSize() {
+      root.style.fontSize = prefs.fontSize + '%';
+    }
+
+    function applyToggle(name, on) {
+      root.classList.toggle('a11y-' + name, on);
+      var btn = panel.querySelector('[data-a11y="' + name + '"]');
+      if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function applyAll() {
+      applyFontSize();
+      TOGGLE_CLASSES.forEach(function (name) {
+        applyToggle(name, !!prefs[name]);
+      });
+    }
+    applyAll();
+
+    function openPanel() {
+      panel.classList.add('open');
+      toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+    function closePanel() {
+      panel.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (panel.classList.contains('open')) closePanel(); else openPanel();
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+    document.addEventListener('click', function (e) {
+      if (panel.classList.contains('open') &&
+          !panel.contains(e.target) &&
+          e.target !== toggleBtn &&
+          !toggleBtn.contains(e.target)) {
+        closePanel();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePanel();
+    });
+
+    panel.querySelectorAll('.a11y-toggle-row').forEach(function (btn) {
+      var name = btn.getAttribute('data-a11y');
+      btn.addEventListener('click', function () {
+        prefs[name] = !prefs[name];
+        applyToggle(name, prefs[name]);
+        savePrefs(prefs);
+      });
+    });
+
+    var incBtn = panel.querySelector('[data-a11y="font-inc"]');
+    var decBtn = panel.querySelector('[data-a11y="font-dec"]');
+    var resetSingleBtn = panel.querySelector('[data-a11y="font-reset-single"]');
+    if (incBtn) incBtn.addEventListener('click', function () {
+      prefs.fontSize = Math.min(FONT_MAX, prefs.fontSize + FONT_STEP);
+      applyFontSize();
+      savePrefs(prefs);
+    });
+    if (decBtn) decBtn.addEventListener('click', function () {
+      prefs.fontSize = Math.max(FONT_MIN, prefs.fontSize - FONT_STEP);
+      applyFontSize();
+      savePrefs(prefs);
+    });
+    if (resetSingleBtn) resetSingleBtn.addEventListener('click', function () {
+      prefs.fontSize = 100;
+      applyFontSize();
+      savePrefs(prefs);
+    });
+
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      prefs = { fontSize: 100 };
+      TOGGLE_CLASSES.forEach(function (name) { prefs[name] = false; });
+      applyAll();
+      savePrefs(prefs);
+    });
+  })();
+
   // --- Mobile menu ---
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
-  var savedScrollY = 0;
+  var backdrop = document.getElementById('navBackdrop');
 
   function openMenu() {
-    savedScrollY = window.scrollY;
-    document.body.style.position = 'fixed';
-    document.body.style.top = (-savedScrollY) + 'px';
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
     links.classList.add('open');
     toggle.classList.add('active');
+    if (backdrop) backdrop.classList.add('open');
   }
 
   function closeMenu() {
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.width = '';
-    window.scrollTo(0, savedScrollY);
     links.classList.remove('open');
     toggle.classList.remove('active');
+    if (backdrop) backdrop.classList.remove('open');
   }
 
   toggle.addEventListener('click', function () {
@@ -210,9 +322,23 @@
       openMenu();
     }
   });
+
+  if (backdrop) {
+    backdrop.addEventListener('click', closeMenu);
+  }
+
+  // Clicking a nav link scrolls to the section but keeps the menu open.
+  // The menu only closes via the X button or the backdrop (tapping outside it).
   links.querySelectorAll('a').forEach(function (a) {
-    a.addEventListener('click', function () {
-      closeMenu();
+    a.addEventListener('click', function (e) {
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) === '#' && href.length > 1) {
+        var target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     });
   });
 

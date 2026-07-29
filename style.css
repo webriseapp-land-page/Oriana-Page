@@ -145,6 +145,7 @@ ul{list-style:none}
 .nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(194,146,79,.5)}
 
 .nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px}
+.nav-backdrop{display:none}
 .nav-toggle span{width:26px;height:2px;background:var(--cream);transition:.3s var(--ease)}
 .nav.scrolled .nav-toggle span{background:var(--cocoa)}
 
@@ -545,6 +546,110 @@ section{position:relative}
   border:2px solid var(--caramel);
 }
 
+/* ---------- Accessibility ---------- */
+.skip-link{
+  position:fixed;top:-100px;right:14px;z-index:999;
+  background:var(--espresso);color:var(--cream);
+  padding:.8rem 1.4rem;border-radius:10px;font-weight:600;
+  transition:top .3s var(--ease);
+}
+.skip-link:focus{top:14px}
+
+.a11y-widget{position:fixed;bottom:22px;right:22px;z-index:210}
+.a11y-toggle{
+  width:58px;height:58px;border-radius:50%;
+  background:var(--cocoa);color:var(--cream);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.35);
+  transition:transform .3s var(--ease);
+}
+.a11y-toggle svg{width:30px;height:30px;fill:currentColor}
+.a11y-toggle:hover{transform:scale(1.08)}
+.a11y-toggle:focus-visible,
+.a11y-close:focus-visible,
+.a11y-toggle-row:focus-visible,
+.a11y-btn-group button:focus-visible,
+.a11y-reset:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible{
+  outline:3px solid #ffd54a;outline-offset:2px;
+}
+
+.a11y-panel{
+  position:absolute;bottom:70px;right:0;
+  width:290px;max-height:70vh;overflow-y:auto;
+  background:var(--cream);color:var(--cocoa);
+  border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);
+  padding:1.4rem;
+  opacity:0;transform:translateY(12px) scale(.97);pointer-events:none;
+  transition:opacity .25s var(--ease),transform .25s var(--ease);
+}
+.a11y-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.a11y-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.a11y-panel-head h2{font-size:1.1rem;color:var(--cocoa);margin:0}
+.a11y-close{background:none;border:none;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--cocoa);padding:.2rem .5rem}
+.a11y-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;font-size:.92rem}
+.a11y-btn-group{display:flex;gap:.35rem}
+.a11y-btn-group button{
+  width:34px;height:34px;border-radius:8px;border:1px solid rgba(138,90,48,.3);
+  background:var(--sand);color:var(--cocoa);cursor:pointer;font-size:.85rem;font-weight:700;
+}
+.a11y-btn-group button:hover{background:var(--gold-soft)}
+.a11y-toggle-row{
+  display:flex;width:100%;text-align:right;
+  padding:.7rem .9rem;margin-bottom:.5rem;border-radius:10px;
+  background:var(--sand);border:1px solid transparent;color:var(--cocoa);
+  font-size:.92rem;cursor:pointer;transition:background .25s var(--ease),border-color .25s var(--ease);
+}
+.a11y-toggle-row:hover{background:var(--gold-soft)}
+.a11y-toggle-row[aria-pressed="true"]{background:var(--gold);border-color:var(--caramel);font-weight:700}
+.a11y-reset{
+  width:100%;margin-top:.4rem;padding:.7rem;border-radius:10px;
+  background:var(--cocoa);color:var(--cream);border:none;cursor:pointer;font-weight:600;
+}
+.a11y-reset:hover{background:var(--espresso)}
+.a11y-statement{font-size:.74rem;color:var(--clay);margin-top:1rem;line-height:1.5}
+
+@media(max-width:640px){
+  .a11y-widget{bottom:16px;right:16px}
+  .a11y-toggle{width:52px;height:52px}
+  .a11y-panel{width:min(82vw,300px)}
+}
+
+/* --- Accessibility modes (toggled on <html>) --- */
+html.a11y-contrast, html.a11y-contrast body{background:#000!important;color:#fff!important}
+html.a11y-contrast *{
+  background-color:#000!important;color:#fff!important;
+  border-color:#fff!important;box-shadow:none!important;
+  text-shadow:none!important;background-image:none!important;
+}
+html.a11y-contrast a,html.a11y-contrast button{color:#ffd54a!important}
+html.a11y-contrast img,html.a11y-contrast video{filter:grayscale(1) contrast(1.2)}
+
+html.a11y-grayscale{filter:grayscale(1)}
+
+html.a11y-underline a{text-decoration:underline!important}
+
+html.a11y-readable-font,
+html.a11y-readable-font body,
+html.a11y-readable-font *{
+  font-family:Arial,Helvetica,sans-serif!important;
+  letter-spacing:.01em!important;
+}
+
+html.a11y-stop-animations *,
+html.a11y-stop-animations *::before,
+html.a11y-stop-animations *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
+
+html.a11y-big-cursor,html.a11y-big-cursor *{
+  cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l14 8-6 2 4 6-3 2-4-6-4 4z' fill='black' stroke='white' stroke-width='1'/%3E%3C/svg%3E") 4 4, auto!important;
+}
+
 /* ---------- Floating WhatsApp button ---------- */
 .whatsapp-float{
   position:fixed;bottom:22px;left:22px;z-index:200;
@@ -690,11 +795,14 @@ section{position:relative}
 /* ---------- Responsive ---------- */
 @media(max-width:960px){
   .nav-links{
-    position:fixed;inset:0 0 0 auto;width:min(78vw,320px);
+    position:fixed;top:0;right:0;bottom:0;left:auto;
+    height:100vh;height:100dvh;
+    width:min(78vw,320px);z-index:100;
     flex-direction:column;align-items:flex-start;justify-content:center;gap:1.6rem;
     background:linear-gradient(160deg,#3a2211,#241408);
     padding:2.5rem;transform:translateX(100%);transition:transform .4s var(--ease);
     box-shadow:var(--shadow-lg);
+    overflow-y:auto;
   }
   .nav-links.open{transform:translateX(0)}
   .nav-links a{color:var(--cream)!important;font-size:1.15rem}
@@ -703,6 +811,13 @@ section{position:relative}
   .nav-toggle.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   .nav-toggle.active span:nth-child(2){opacity:0}
   .nav-toggle.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .nav-backdrop{
+    display:block;position:fixed;inset:0;z-index:99;
+    background:rgba(10,6,3,.45);
+    opacity:0;pointer-events:none;
+    transition:opacity .4s var(--ease);
+  }
+  .nav-backdrop.open{opacity:1;pointer-events:auto}
 
   .about-inner{grid-template-columns:1fr;gap:3rem}
   .about-media{max-width:420px;margin:0 auto}
