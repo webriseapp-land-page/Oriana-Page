@@ -179,22 +179,49 @@
   // --- Mobile menu ---
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
+  var savedScrollY = 0;
+
+  function openMenu() {
+    savedScrollY = window.scrollY;
+    document.body.style.position = 'fixed';
+    document.body.style.top = (-savedScrollY) + 'px';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    links.classList.add('open');
+    toggle.classList.add('active');
+  }
+
+  function closeMenu() {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    window.scrollTo(0, savedScrollY);
+    links.classList.remove('open');
+    toggle.classList.remove('active');
+  }
+
   toggle.addEventListener('click', function () {
-    var open = links.classList.toggle('open');
-    toggle.classList.toggle('active', open);
+    if (links.classList.contains('open')) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
   });
   links.querySelectorAll('a').forEach(function (a) {
     a.addEventListener('click', function () {
-      links.classList.remove('open');
-      toggle.classList.remove('active');
+      closeMenu();
     });
   });
 
 
   // --- Reveal on scroll ---
   var revealTargets = document.querySelectorAll(
-    '.about-text, .about-media, .why-card, .service-row, .gallery-item, ' +
-    '.course-text, .course-side, .stat, .contact-inner'
+    '.about-text, .about-media, .why-head, .why-card, .service-row, .gallery-item, ' +
+    '.course-text, .course-side, .stat, .contact-inner, .services-head, .gallery-head, ' +
+    '.reviews-head, .course-cert-card'
   );
   revealTargets.forEach(function (el) { el.classList.add('reveal'); });
 
